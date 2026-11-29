@@ -4,7 +4,8 @@
 	"version": "1.0.0",
 	"type": "module",
 	"scripts": {
-		"dev": "vite",
+		"dev": "node scripts/dev-all.mjs",
+		"dev:hub": "vite",
 		"build": "vite build",
 		"preview": "vite preview",
 		"publish": "dnhyxc-ci publish previewHub",

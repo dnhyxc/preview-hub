@@ -71,7 +71,8 @@ export function Home() {
 		let cancel = false;
 		setUp({});
 		for (const origin of origins) {
-			fetch(`${origin.replace(/\/$/, '')}/`, { mode: 'no-cors' })
+			// favicon 在 Vite 的忽略列表里。请求 / 会扫入口并重跑依赖预构建。
+			fetch(`${origin.replace(/\/$/, '')}/favicon.ico`, { mode: 'no-cors' })
 				.then(() => {
 					if (!cancel) setUp((prev) => ({ ...prev, [origin]: true }));
 				})
