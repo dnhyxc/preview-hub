@@ -20,6 +20,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { cardIcon } from '@/icons';
 import { cn } from '@/lib/utils';
 import { loadMockPaths, loadRegistry, registryMode, toItems } from '@/registry';
+import { Icon } from '@/components/design/Svg/icon';
 
 const GROUPS: PreviewKind[] = ['plugin', 'docs', 'lab'];
 
@@ -107,10 +108,11 @@ export function Home() {
 		<div className="relative flex h-full min-h-0 w-full flex-col bg-[#090b0e] font-sans text-[#f4f7f6] bg-[radial-gradient(880px_420px_at_8%_-8%,rgba(45,212,191,0.16),transparent_62%),radial-gradient(640px_360px_at_100%_0%,rgba(125,211,252,0.08),transparent_58%)]">
 			<header className="z-10 flex w-full max-w-5xl items-center justify-between self-center px-7 pt-[22px] mb-2">
 				<div className="flex items-center gap-2.5 font-semibold tracking-tight">
-					<span className="grid size-7 place-items-center rounded-lg bg-teal-400 text-teal-950">
-						<Blocks className="size-4" aria-hidden />
+					<span className="grid size-9 place-items-center rounded-lg bg-teal-500/40 text-teal-950">
+						{/* <Blocks className="size-4" aria-hidden /> */}
+						<Icon className='size-7'/>
 					</span>
-					<span>Preview Hub</span>
+					<span className='text-xl font-medium'>dnhyxc-ai 插件预览</span>
 				</div>
 				<div className="flex min-w-0 items-center gap-3.5">
 					<p
