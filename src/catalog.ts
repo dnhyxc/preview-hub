@@ -1,34 +1,43 @@
 export type PreviewKind = 'plugin' | 'docs' | 'lab';
 
+export type LocaleTitle = { 'zh-CN'?: string; 'en-US'?: string };
+
 export type CatalogItem = {
 	id: string;
 	kind: PreviewKind;
-	title: string;
+	title: LocaleTitle;
 	origin: string;
 	path: string;
 	ready: boolean;
 	icon?: string;
 };
 
-export const KIND_LABEL: Record<PreviewKind, string> = {
-	plugin: '插件',
-	docs: '文档',
-	lab: '实验室',
-};
-
-export function hrefOf(item: Pick<CatalogItem, 'origin' | 'path'>): string {
-	const origin = item.origin.replace(/\/$/, '');
-	const path = item.path.startsWith('/') ? item.path : `/${item.path}`;
-	return `${origin}${path}`;
+export function itemTitle(
+	item: Pick<CatalogItem, 'id' | 'title'>,
+	locale: 'zh-CN' | 'en-US',
+): string {
+	return item.title[locale] || item.title['zh-CN'] || item.title['en-US'] || item.id;
 }
 
-export function devHint(origin: string): string {
-	let url: URL;
+export function hrefOf(
+	item: Pick<CatalogItem, 'origin' | 'path'>,
+	query?: { lang?: 'zh-CN' | 'en-US'; theme?: 'light' | 'dark' },
+): string {
+	const origin = item.origin.replace(/\/$/, '');
+	const path = item.path.startsWith('/') ? item.path : `/${item.path}`;
+	const href = `${origin}${path}`;
+	if (!query?.lang && !query?.theme) return href;
+	const url = new URL(href);
+	if (query.lang) url.searchParams.set('lang', query.lang);
+	if (query.theme) url.searchParams.set('theme', query.theme);
+	return url.toString();
+}
+
+/** 线上域名单独提示；其余（含非法 origin）都算未启动。 */
+export function isProdOrigin(origin: string): boolean {
 	try {
-		url = new URL(origin);
+		return new URL(origin).hostname === 'dnhyxc.cn';
 	} catch {
-		return `未启动。${origin}`;
+		return false;
 	}
-	if (url.hostname === 'dnhyxc.cn') return '线上未响应';
-	return `未启动。${origin}`;
 }

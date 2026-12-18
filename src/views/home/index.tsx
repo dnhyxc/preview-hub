@@ -3,22 +3,27 @@ import {
 	BookOpen,
 	Circle,
 	FlaskConical,
-	Blocks,
+	Languages,
 	type LucideIcon,
+	Monitor,
+	Moon,
 	Puzzle,
+	Sun,
 } from 'lucide-react';
 import { DynamicIcon } from 'lucide-react/dynamic';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
 	type CatalogItem,
 	type PreviewKind,
-	devHint,
 	hrefOf,
-	KIND_LABEL,
+	isProdOrigin,
+	itemTitle,
 } from '@/catalog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cardIcon } from '@/icons';
+import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
+import { useTheme, type ThemeMode } from '@/theme';
 import { loadMockPaths, loadRegistry, registryMode, toItems } from '@/registry';
 import { Icon } from '@/components/design/Svg/icon';
 
@@ -30,9 +35,16 @@ const KIND_ICON: Record<PreviewKind, LucideIcon> = {
 	lab: FlaskConical,
 };
 
+const KIND_KEY = {
+	plugin: 'kind.plugin',
+	docs: 'kind.docs',
+	lab: 'kind.lab',
+} as const;
+
 const mode = registryMode();
 
 export function Home() {
+	const { t } = useI18n();
 	const [items, setItems] = useState<CatalogItem[]>([]);
 	const [error, setError] = useState<string | null>(null);
 	const [loading, setLoading] = useState(true);
@@ -97,27 +109,29 @@ export function Home() {
 	const visibleKinds = filter === 'all' ? GROUPS : [filter];
 
 	const status = error
-		? error
+		? formatError(error, t)
 		: loading && items.length === 0
-			? '正在读取注册表'
+			? t('status.loading')
 			: probing
-				? '正在检测端口'
-				: `${onlineCount} / ${items.length} 在线`;
+				? t('status.probing')
+				: t('status.online', {
+						online: String(onlineCount),
+						total: String(items.length),
+					});
 
 	return (
-		<div className="relative flex h-full min-h-0 w-full flex-col bg-[#090b0e] font-sans text-[#f4f7f6] bg-[radial-gradient(880px_420px_at_8%_-8%,rgba(45,212,191,0.16),transparent_62%),radial-gradient(640px_360px_at_100%_0%,rgba(125,211,252,0.08),transparent_58%)]">
+		<div className="hub-shell relative flex h-full min-h-0 w-full flex-col font-sans">
 			<header className="z-10 flex w-full max-w-5xl items-center justify-between self-center px-7 pt-[22px] mb-2">
 				<div className="flex items-center gap-2.5 font-semibold tracking-tight">
 					<span className="grid size-9 place-items-center rounded-lg bg-teal-500/40 text-teal-950">
-						{/* <Blocks className="size-4" aria-hidden /> */}
 						<Icon className='size-7'/>
 					</span>
-					<span className='text-xl font-medium'>dnhyxc-ai 插件预览</span>
+					<span className="text-xl font-medium">{t('header.brand')}</span>
 				</div>
 				<div className="flex min-w-0 items-center gap-3.5">
 					<p
 						className={cn(
-							'flex items-center gap-2 font-mono text-xs text-[#8b9794]',
+							'flex items-center gap-2 font-mono text-xs text-(--hub-muted)',
 							error && 'text-amber-400',
 						)}
 					>
@@ -132,25 +146,27 @@ export function Home() {
 						)}
 						{status}
 					</p>
+					<ThemeSwitch />
+					<LanguageToggle />
 				</div>
 			</header>
 
 			<ScrollArea className="z-10 min-h-0 flex-1">
 				<main className="mx-auto w-full max-w-5xl px-7 pt-14 pb-20">
-					<p className="font-mono text-xs tracking-[0.18em] text-teal-400 uppercase">
+					<p className="font-mono text-xs tracking-[0.18em] text-(--hub-kicker) uppercase">
 						micro-apps
 					</p>
 					<h1 className="mt-2.5 text-4xl leading-[0.95] font-semibold tracking-[-0.045em]">
-						预览门户
+						{t('hero.title')}
 					</h1>
-					<p className="mt-4 max-w-5xl text-base leading-relaxed text-[#8b9794]">
-						本机打开读取本地注册表，线上站点读取线上注册表。卡片打开对应源站。不登录，不加载模块联邦。
+					<p className="mt-4 max-w-5xl text-base leading-relaxed text-(--hub-muted)">
+						{t('hero.intro')}
 					</p>
 
-					<div className="mt-7 flex flex-wrap gap-2" role="tablist" aria-label="分组">
+					<div className="mt-7 flex flex-wrap gap-2" role="tablist" aria-label={t('filter.aria')}>
 						<Filter
 							active={filter === 'all'}
-							label="全部"
+							label={t('filter.all')}
 							count={items.length}
 							onClick={() => setFilter('all')}
 						/>
@@ -158,7 +174,7 @@ export function Home() {
 							<Filter
 								key={kind}
 								active={filter === kind}
-								label={KIND_LABEL[kind]}
+								label={t(KIND_KEY[kind])}
 								count={items.filter((item) => item.kind === kind).length}
 								onClick={() => setFilter(kind)}
 							/>
@@ -172,11 +188,11 @@ export function Home() {
 						return (
 							<section key={kind}>
 								<div className="mt-9 mb-3.5 flex items-center gap-2.5">
-									<Icon className="size-3.5 text-[#8b9794]" aria-hidden />
-									<h2 className="text-[13px] font-medium tracking-[0.14em] text-[#8b9794] uppercase">
-										{KIND_LABEL[kind]}
+									<Icon className="size-3.5 text-(--hub-muted)" aria-hidden />
+									<h2 className="text-[13px] font-medium tracking-[0.14em] text-(--hub-muted) uppercase">
+										{t(KIND_KEY[kind])}
 									</h2>
-									<span className="font-mono text-xs text-[#5f6b68]">
+									<span className="font-mono text-xs text-(--hub-faint)">
 										{group.length}
 									</span>
 								</div>
@@ -200,6 +216,69 @@ export function Home() {
 	);
 }
 
+const THEME_OPTIONS: { mode: ThemeMode; icon: LucideIcon; key: 'theme.light' | 'theme.dark' | 'theme.system' }[] = [
+	{ mode: 'light', icon: Sun, key: 'theme.light' },
+	{ mode: 'dark', icon: Moon, key: 'theme.dark' },
+	{ mode: 'system', icon: Monitor, key: 'theme.system' },
+];
+
+function ThemeSwitch() {
+	const { t } = useI18n();
+	const { mode, setMode } = useTheme();
+	return (
+		<div
+			role="group"
+			aria-label={t('theme.label')}
+			className="flex items-center rounded-full border border-(--hub-line) p-0.5"
+		>
+			{THEME_OPTIONS.map(({ mode: id, icon: Glyph, key }) => (
+				<button
+					key={id}
+					type="button"
+					aria-pressed={mode === id}
+					title={t(key)}
+					aria-label={t(key)}
+					className={cn(
+						'grid size-7 cursor-pointer place-items-center rounded-full',
+						mode === id
+							? 'bg-(--hub-chip) text-(--hub-chip-fg)'
+							: 'text-(--hub-muted) hover:text-(--hub-fg)',
+					)}
+					onClick={() => setMode(id)}
+				>
+					<Glyph className="size-3.5" strokeWidth={2} aria-hidden />
+				</button>
+			))}
+		</div>
+	);
+}
+
+function LanguageToggle() {
+	const { t, locale, setLocale } = useI18n();
+	const onToggle = useCallback(() => {
+		setLocale(locale === 'en-US' ? 'zh-CN' : 'en-US');
+	}, [locale, setLocale]);
+	return (
+		<button
+			type="button"
+			className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-(--hub-muted) hover:bg-(--hub-hover) hover:text-(--hub-fg)"
+			title={t('header.toggleLanguage')}
+			aria-label={t('header.toggleLanguage')}
+			onClick={onToggle}
+		>
+			<Languages className="size-4" strokeWidth={2} aria-hidden />
+		</button>
+	);
+}
+
+function formatError(error: string, t: ReturnType<typeof useI18n>['t']) {
+	if (error.startsWith('http:')) {
+		return t('status.registryHttp', { status: error.slice('http:'.length) });
+	}
+	if (error === 'shape') return t('status.registryShape');
+	return error;
+}
+
 function Filter({
 	active,
 	label,
@@ -219,8 +298,8 @@ function Filter({
 			className={cn(
 				'inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-[7px] font-sans text-sm',
 				active
-					? 'border-transparent bg-[#f4f7f6] text-[#111]'
-					: 'border-white/8 bg-transparent text-[#8b9794]',
+					? 'border-transparent bg-(--hub-chip) text-(--hub-chip-fg)'
+					: 'border-(--hub-line) bg-transparent text-(--hub-muted)',
 			)}
 			onClick={onClick}
 		>
@@ -231,54 +310,58 @@ function Filter({
 }
 
 function Card({ item, online }: { item: CatalogItem; online: boolean }) {
-	const href = hrefOf(item);
+	const { t, locale } = useI18n();
+	const { resolved } = useTheme();
+	const href = hrefOf(item, { lang: locale, theme: resolved });
 	const path = new URL(href).pathname;
 	const live = item.ready && online;
 	const note = item.ready
 		? online
 			? item.origin
-			: devHint(item.origin)
-		: '插件仓没有这条预览路由';
+			: isProdOrigin(item.origin)
+				? t('card.prodDown')
+				: t('card.notStarted', { origin: item.origin })
+		: t('card.missingRoute');
 	const body = (
 		<>
 			<span className="flex items-center gap-3">
-				<span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-teal-900 text-teal-200">
+				<span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-(--hub-icon-bg) text-(--hub-icon-fg)">
 					<DynamicIcon
 						name={cardIcon(item.icon, item.id, item.kind)}
-						className="size-5"
+						className="size-7"
 						fallback={() => <span className="size-5" />}
 					/>
 				</span>
 				<strong className="min-w-0 flex-1 truncate text-base font-medium tracking-tight">
-					{item.title}
+					{itemTitle(item, locale)}
 				</strong>
 				<span
 					className={cn(
 						'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-1 font-mono text-[11px]',
 						online
-							? 'bg-teal-400/10 text-teal-300'
-							: 'bg-amber-400/10 text-amber-300',
+							? 'bg-(--hub-online-bg) text-(--hub-online)'
+							: 'bg-(--hub-offline-bg) text-(--hub-offline)',
 					)}
 				>
 					<Circle className="size-1.5 fill-current" aria-hidden />
-					{online ? '在线' : '离线'}
+					{online ? t('card.online') : t('card.offline')}
 				</span>
 				<span
 					className={cn(
-						'grid size-7 shrink-0 place-items-center rounded-full bg-white/5 text-white/45 transition duration-200',
+						'grid size-7 shrink-0 place-items-center rounded-full bg-(--hub-soft) text-(--hub-soft-fg) transition duration-200',
 						live && 'group-hover:bg-teal-400 group-hover:text-teal-950',
 					)}
 				>
 					<ArrowUpRight className="size-3.5" aria-hidden />
 				</span>
 			</span>
-			<code className="mt-3 block truncate rounded-lg bg-black/25 px-2.5 py-1.5 font-mono text-[11px] text-white/50">
+			<code className="mt-3 block truncate rounded-lg bg-(--hub-code-bg) px-2.5 py-1.5 font-mono text-[11px] text-(--hub-code-fg)">
 				{path === '/' ? href : path}
 			</code>
 			<span
 				className={cn(
-					'mt-3 block truncate border-t border-white/5 pt-3 font-mono text-[11px] leading-relaxed',
-					live ? 'text-white/45' : 'text-amber-300/90',
+					'mt-3 block truncate border-t border-(--hub-line) pt-3 font-mono text-[11px] leading-relaxed',
+					live ? 'text-(--hub-soft-fg)' : 'text-(--hub-offline)',
 				)}
 			>
 				{note}
@@ -286,8 +369,9 @@ function Card({ item, online }: { item: CatalogItem; online: boolean }) {
 		</>
 	);
 	const className = cn(
-		'group flex h-full flex-col rounded-2xl border border-white/10 bg-white/4 p-4 text-inherit no-underline shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition duration-200 motion-reduce:transition-none',
-		live && 'hover:-translate-y-0.5 hover:border-teal-300/40 hover:bg-white/6',
+		'group flex h-full flex-col rounded-2xl border border-[var(--hub-card-border)] bg-[var(--hub-card)] p-4 text-inherit shadow-[var(--hub-inset)] transition duration-200 motion-reduce:transition-none',
+		live &&
+			'hover:-translate-y-0.5 hover:border-[var(--hub-card-hover-border)] hover:bg-[var(--hub-card-hover)]',
 		!live && 'opacity-75',
 	);
 	if (!live) return <span className={className}>{body}</span>;

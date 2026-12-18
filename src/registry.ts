@@ -40,9 +40,9 @@ export function previewKind(row: {
 
 export async function loadRegistry(mode: RegistryMode): Promise<RegistryRow[]> {
 	const res = await fetch(registryUrl());
-	if (!res.ok) throw new Error(`注册表请求失败 ${res.status}`);
+	if (!res.ok) throw new Error(`http:${res.status}`);
 	const data = (await res.json()) as { plugins?: RegistryRow[] };
-	if (!Array.isArray(data.plugins)) throw new Error('registry.plugins missing');
+	if (!Array.isArray(data.plugins)) throw new Error('shape');
 	return data.plugins;
 }
 
@@ -86,7 +86,10 @@ export function toItems(
 		items.push({
 			id: row.id,
 			kind: previewKind(row),
-			title: row.title?.['zh-CN'] || row.title?.['en-US'] || row.id,
+			title: {
+				'zh-CN': row.title?.['zh-CN'],
+				'en-US': row.title?.['en-US'],
+			},
 			origin,
 			path,
 			ready,

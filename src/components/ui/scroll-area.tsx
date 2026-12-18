@@ -30,7 +30,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, Props>(
 					orientation="vertical"
 					className="flex h-full w-2 touch-none border-l border-l-transparent pr-px select-none"
 				>
-					<ScrollAreaPrimitive.ScrollAreaThumb className="relative flex-1 rounded-full bg-[oklch(1_0_0/10%)]" />
+					<ScrollAreaPrimitive.ScrollAreaThumb className="relative flex-1 rounded-full bg-(--hub-thumb)" />
 				</ScrollAreaPrimitive.ScrollAreaScrollbar>
 				<ScrollAreaPrimitive.Corner />
 			</ScrollAreaPrimitive.Root>

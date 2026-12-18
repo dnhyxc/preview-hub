@@ -14,7 +14,77 @@ body,
 
 body {
 	margin: 0;
+}
+
+/* 默认暗色，和现在的门户一致。html.light 才切到白天。 */
+:root {
 	color-scheme: dark;
+	--hub-bg: #090b0e;
+	--hub-fg: #f4f7f6;
+	--hub-muted: #8b9794;
+	--hub-faint: #5f6b68;
+	--hub-line: rgb(255 255 255 / 0.08);
+	--hub-card: rgb(255 255 255 / 0.04);
+	--hub-card-hover: rgb(255 255 255 / 0.06);
+	--hub-card-border: rgb(255 255 255 / 0.1);
+	--hub-card-hover-border: rgb(94 234 212 / 0.4);
+	--hub-code-bg: rgb(0 0 0 / 0.25);
+	--hub-code-fg: rgb(255 255 255 / 0.5);
+	--hub-soft: rgb(255 255 255 / 0.05);
+	--hub-soft-fg: rgb(255 255 255 / 0.45);
+	--hub-hover: rgb(255 255 255 / 0.08);
+	--hub-chip: #f4f7f6;
+	--hub-chip-fg: #111;
+	--hub-icon-bg: #c5d0cb;
+	--hub-icon-fg: #111;
+	--hub-kicker: #2dd4bf;
+	--hub-online: #5eead4;
+	--hub-online-bg: rgb(45 212 191 / 0.1);
+	--hub-offline: #fcd34d;
+	--hub-offline-bg: rgb(251 191 36 / 0.1);
+	--hub-thumb: oklch(1 0 0 / 10%);
+	--hub-inset: inset 0 1px 0 rgb(255 255 255 / 0.05);
+	--hub-glow:
+		radial-gradient(880px 420px at 8% -8%, rgba(45, 212, 191, 0.16), transparent 62%),
+		radial-gradient(640px 360px at 100% 0%, rgba(125, 211, 252, 0.08), transparent 58%);
+}
+
+html.light {
+	color-scheme: light;
+	--hub-bg: #f4f7f5;
+	--hub-fg: #14201c;
+	--hub-muted: #5c6b66;
+	--hub-faint: #7a8883;
+	--hub-line: rgb(0 0 0 / 0.08);
+	--hub-card: #fff;
+	--hub-card-hover: #f7fbfa;
+	--hub-card-border: rgb(0 0 0 / 0.08);
+	--hub-card-hover-border: rgb(13 148 136 / 0.45);
+	--hub-code-bg: rgb(0 0 0 / 0.05);
+	--hub-code-fg: rgb(0 0 0 / 0.55);
+	--hub-soft: rgb(0 0 0 / 0.05);
+	--hub-soft-fg: rgb(0 0 0 / 0.45);
+	--hub-hover: rgb(0 0 0 / 0.06);
+	--hub-chip: #14201c;
+	--hub-chip-fg: #f4f7f6;
+	--hub-icon-bg: #3d4b47;
+	--hub-icon-fg: #fff;
+	--hub-kicker: #0f766e;
+	--hub-online: #0f766e;
+	--hub-online-bg: rgb(15 118 110 / 0.1);
+	--hub-offline: #b45309;
+	--hub-offline-bg: rgb(180 83 9 / 0.1);
+	--hub-thumb: oklch(0 0 0 / 18%);
+	--hub-inset: inset 0 1px 0 rgb(255 255 255 / 0.9);
+	--hub-glow:
+		radial-gradient(880px 420px at 8% -8%, rgba(13, 148, 136, 0.14), transparent 62%),
+		radial-gradient(640px 360px at 100% 0%, rgba(14, 165, 233, 0.1), transparent 58%);
+}
+
+.hub-shell {
+	background-color: var(--hub-bg);
+	background-image: var(--hub-glow);
+	color: var(--hub-fg);
 }
 
 @keyframes rise {
