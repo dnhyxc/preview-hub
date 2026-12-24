@@ -9,6 +9,8 @@ const BY_ID: Record<string, IconName> = {
 	remoteDocsUpdateInfo: 'refresh-cw',
 	remoteDocsProjectGuide: 'book-open',
 	remoteDocsPluginDevGuide: 'code',
+	remoteDocsPluginAppDev: 'code',
+	remoteDocsMfArch: 'boxes',
 	remoteDocsServicePolicy: 'shield',
 	remoteDocsUserAgreement: 'file-text',
 };
