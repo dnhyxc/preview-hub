@@ -27,7 +27,7 @@ import { useTheme, type ThemeMode } from '@/theme';
 import { loadMockPaths, loadRegistry, registryMode, toItems } from '@/registry';
 import { Icon } from '@/components/design/Svg/icon';
 
-const GROUPS: PreviewKind[] = ['plugin', 'docs', 'lab'];
+const GROUPS: PreviewKind[] = ['plugin', 'lab', 'docs'];
 
 const KIND_ICON: Record<PreviewKind, LucideIcon> = {
 	plugin: Puzzle,
